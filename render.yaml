@@ -51,4 +51,3 @@ databases:
   - name: lumina-db
     plan: free
     databaseName: personal_care
-    user: postgres
