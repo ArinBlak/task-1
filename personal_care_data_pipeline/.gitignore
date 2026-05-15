@@ -1,0 +1,21 @@
+# Environment
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Generated data — large, reproducible, regenerate with scripts or load_pinecone.py
+data/raw/
+data/processed/
+data/embeddings/
+data/graph/
+data/chromadb/
+output/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,54 @@
+# ── Environment files ────────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+# Keep examples
+!.env.example
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+
+# ── Node / Next.js ────────────────────────────────────────────────────────────
+node_modules/
+.next/
+out/
+.vercel/
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# ── Generated pipeline data ───────────────────────────────────────────────────
+# All data is reproducible — regenerate with scripts or load_pinecone.py.
+personal_care_data_pipeline/data/raw/
+personal_care_data_pipeline/data/processed/
+personal_care_data_pipeline/data/embeddings/
+personal_care_data_pipeline/data/graph/
+personal_care_data_pipeline/data/chromadb/
+personal_care_data_pipeline/output/
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── OS ───────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ── IDE ───────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Docker ────────────────────────────────────────────────────────────────────
+postgres_data/

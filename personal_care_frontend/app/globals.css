@@ -1,0 +1,172 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Design System Variables ─────────────────────────────────────────── */
+:root {
+  /* Skincare Inspired Palette */
+  --sage-50:  #f4f8f6;
+  --sage-100: #e8f1ec;
+  --sage-200: #d1e3d9;
+  --sage-300: #accbb9;
+  --sage-400: #7ea891;
+  --sage-500: #5c8a73;
+  --sage-600: #466b59;
+  --sage-700: #3a574a;
+  
+  --morning-sky: #e0f2ff;
+  --serum-glow:  #f0fdf4;
+  
+  /* Text */
+  --text-main: #0f172a; /* slate-900 */
+  --text-soft: #475569; /* slate-600 */
+  --text-muted: #94a3b8; /* slate-400 */
+
+  /* Elevation & Glass */
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --shadow-premium: 0 10px 40px -10px rgba(0, 0, 0, 0.05), 0 5px 20px -5px rgba(0, 0, 0, 0.03);
+  --shadow-elevated: 0 20px 50px -12px rgba(0, 0, 0, 0.08), 0 8px 24px -8px rgba(0, 0, 0, 0.04);
+}
+
+/* ── Base Reset (Standard CSS, no @apply) ───────────────────────────── */
+html {
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+body {
+  color: var(--text-main);
+  overflow: hidden;
+  background-color: #fbfcfb;
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ── Premium Utilities ───────────────────────────────────────────────── */
+
+/* Glassmorphism */
+.premium-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-premium);
+}
+
+.premium-glass-dark {
+  background: rgba(15, 23, 20, 0.03);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Animated Mesh Background */
+.mesh-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  background: 
+    radial-gradient(at 0% 0%, hsla(158, 42%, 92%, 1) 0, transparent 50%),
+    radial-gradient(at 50% 0%, hsla(202, 53%, 95%, 1) 0, transparent 50%),
+    radial-gradient(at 100% 0%, hsla(158, 42%, 92%, 1) 0, transparent 50%),
+    radial-gradient(at 50% 50%, hsla(202, 53%, 97%, 1) 0, transparent 80%),
+    radial-gradient(at 0% 100%, hsla(158, 30%, 94%, 1) 0, transparent 50%),
+    radial-gradient(at 100% 100%, hsla(202, 53%, 95%, 1) 0, transparent 50%);
+  background-attachment: fixed;
+}
+
+/* Glow Effects */
+.glow-sage {
+  box-shadow: 0 0 30px rgba(92, 138, 115, 0.15);
+}
+
+/* ── Typography Scale ── */
+.display-large { 
+  font-size: 2.25rem; 
+  line-height: 2.5rem; 
+  font-weight: 700; 
+  letter-spacing: -0.025em; 
+  margin-bottom: 0.5rem; 
+}
+@media (min-width: 1024px) {
+  .display-large { font-size: 3rem; line-height: 1; }
+}
+
+/* ── Chat Aesthetics ── */
+.assistant-message {
+  position: relative;
+  padding: 1.5rem;
+  border-radius: 2rem;
+  border-top-left-radius: 0.125rem;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-premium);
+}
+
+.user-message {
+  position: relative;
+  padding: 1rem 1.5rem;
+  border-radius: 1.5rem;
+  border-bottom-right-radius: 0.125rem;
+  background-color: #0f172a;
+  color: white;
+  box-shadow: var(--shadow-elevated);
+}
+
+.gradient-text {
+  background: linear-gradient(to right, var(--sage-600), var(--sage-400));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── Shimmer & Skeleton ── */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer-anim {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* ── Custom Scrollbar ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.1); }
+
+/* ── Markdown / Prose Styles ── */
+.prose-chat {
+  font-size: 0.9375rem;
+  line-height: 1.625;
+}
+.prose-chat p { margin: 0 0 0.75rem 0; }
+.prose-chat p:last-child { margin-bottom: 0; }
+.prose-chat strong { font-weight: 600; color: #1e293b; }
+.prose-chat code {
+  background: var(--sage-50);
+  color: var(--sage-600);
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+}

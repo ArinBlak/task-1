@@ -1,0 +1,60 @@
+services:
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: personal_care
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./personal_care_chatbot/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d personal_care"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./personal_care_chatbot
+    env_file:
+      - ./personal_care_chatbot/.env
+    environment:
+      # Override local PG_DSN so it points to the Docker db service
+      PG_DSN: postgresql://postgres:postgres@db:5432/personal_care
+    expose:
+      - "8001"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./personal_care_frontend
+      args:
+        # Baked into the Next.js build — calls go to /api which nginx proxies to backend
+        NEXT_PUBLIC_API_URL: /api
+    expose:
+      - "3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
