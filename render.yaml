@@ -1,0 +1,54 @@
+## Render Blueprint — deploys backend + frontend + PostgreSQL in one click.
+##
+## Steps after connecting this repo on Render:
+##   1. Render auto-creates all three services.
+##   2. Fill in the three secret env vars when prompted (marked sync: false).
+##   3. Once the backend is live, copy its URL (e.g. https://lumina-api.onrender.com).
+##   4. Set NEXT_PUBLIC_API_URL to that URL in the lumina-frontend service → Save → Manual Deploy.
+##   5. Seed the database once (see README — "Seed PostgreSQL on Render").
+
+services:
+
+  # ── FastAPI backend ───────────────────────────────────────────────────────
+  - type: web
+    name: lumina-api
+    runtime: python
+    rootDir: personal_care_chatbot
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false          # paste your Groq key in the Render dashboard
+      - key: PINECONE_API_KEY
+        sync: false          # paste your Pinecone key
+      - key: PINECONE_HOST
+        sync: false          # paste your Pinecone index host URL
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: ESCALATION_PHONE
+        value: "+917908821522"
+      - key: PG_DSN
+        fromDatabase:
+          name: lumina-db
+          property: connectionString
+
+  # ── Next.js frontend ──────────────────────────────────────────────────────
+  - type: web
+    name: lumina-frontend
+    runtime: node
+    rootDir: personal_care_frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        sync: false          # set to https://lumina-api.onrender.com after backend deploys
+
+databases:
+
+  # ── Managed PostgreSQL ────────────────────────────────────────────────────
+  - name: lumina-db
+    plan: free
+    databaseName: personal_care
+    user: postgres

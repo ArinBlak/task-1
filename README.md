@@ -179,66 +179,78 @@ Open `http://localhost:3000`.
 
 ## Deploying to Production
 
-### Recommended stack
+### Option A — Render (recommended, one-click Blueprint)
 
-| Service | What runs there |
-|---------|----------------|
-| [Vercel](https://vercel.com) | `personal_care_frontend/` |
-| [Railway](https://railway.app) | `personal_care_chatbot/` + managed PostgreSQL |
+Everything is configured in `render.yaml`. Render will create the backend, frontend, and PostgreSQL automatically.
 
-ChromaDB (12 MB) is committed to the repo and bundled with the backend — no separate vector DB service needed.
+#### Step 1 — Connect repo
 
----
+1. Push this repo to GitHub.
+2. Go to [render.com](https://render.com) → **New → Blueprint**.
+3. Connect your GitHub repo — Render reads `render.yaml` and creates all three services.
+4. Fill in the three secret env vars when prompted:
 
-### Step 1 — PostgreSQL
-
-On Railway (or Neon / Supabase), create a PostgreSQL instance, then run:
-
-```bash
-psql $DATABASE_URL -f personal_care_chatbot/schema.sql
+```
+GROQ_API_KEY        gsk_...
+PINECONE_API_KEY    pcsk_...
+PINECONE_HOST       https://your-index.svc.pinecone.io
 ```
 
-Then load the data from your local machine:
+#### Step 2 — Wire up the frontend URL
+
+`NEXT_PUBLIC_API_URL` is baked into the frontend bundle at build time, so it needs to be set manually after the backend is live:
+
+1. Wait for **lumina-api** to finish deploying — copy its URL (e.g. `https://lumina-api.onrender.com`).
+2. Go to **lumina-frontend** → Environment → add:
+   ```
+   NEXT_PUBLIC_API_URL = https://lumina-api.onrender.com
+   ```
+3. Click **Manual Deploy → Deploy latest commit**.
+
+#### Step 3 — Seed PostgreSQL
+
+Run this once from your local machine to create tables and load data:
 
 ```bash
-export PG_DSN=$DATABASE_URL
+# Create tables
+psql $RENDER_DB_URL -f personal_care_chatbot/schema.sql
+
+# Load product/ingredient/concern data
+export PG_DSN=$RENDER_DB_URL
 cd personal_care_data_pipeline
 python scripts/loaders/load_postgres.py
 ```
 
----
+`RENDER_DB_URL` is in the Render dashboard under your `lumina-db` database → **Connection → External Connection String**.
 
-### Step 2 — Backend on Railway
-
-1. Push this repo to GitHub.
-2. In Railway → **New Project → Deploy from GitHub repo** → select this repo.
-3. Set the **Root Directory** to `personal_care_chatbot`.
-4. Railway auto-detects the `Procfile` and runs `uvicorn main:app --host 0.0.0.0 --port $PORT`.
-5. Add these environment variables in the Railway dashboard:
-
-```
-GROQ_API_KEY       = gsk_...
-PG_DSN             = postgresql://...   (Railway gives you this)
-GROQ_MODEL         = llama-3.3-70b-versatile
-ESCALATION_PHONE   = +917908821522
-ALLOWED_ORIGINS    = https://your-vercel-app.vercel.app
-```
-
-`CHROMA_PATH` can be left unset — the backend resolves it relative to the repo root automatically.
+> **Free tier note:** Render free web services spin down after 15 minutes of inactivity — the first request after a sleep takes ~30 seconds to wake up. Free PostgreSQL instances expire after 90 days.
 
 ---
 
-### Step 3 — Frontend on Vercel
+### Option B — VPS with Docker Compose (Oracle Cloud Free Tier, DigitalOcean, etc.)
 
-1. In Vercel → **New Project → Import Git Repository** → select this repo.
-2. Set the **Root Directory** to `personal_care_frontend`.
-3. Add one environment variable:
+Everything runs in one place behind nginx on port 80.
 
+```bash
+# On your VPS
+git clone https://github.com/your-username/lumina-ai.git
+cd lumina-ai
+
+cp personal_care_chatbot/.env.example personal_care_chatbot/.env
+# Fill in: GROQ_API_KEY, PINECONE_API_KEY, PINECONE_HOST
+
+docker compose up -d --build
+sudo iptables -I INPUT -p tcp --dport 80 -j ACCEPT
 ```
-NEXT_PUBLIC_API_URL = https://your-railway-backend.railway.app
-```
 
-4. Deploy. Vercel handles the Next.js build automatically.
+Then seed PostgreSQL inside the container:
+
+```bash
+# From your local machine, pointing PG_DSN at the VPS database
+export PG_DSN=postgresql://postgres:postgres@<vps-ip>:5432/personal_care
+cd personal_care_data_pipeline
+python scripts/loaders/load_postgres.py
+```
 
 ---
 
@@ -250,7 +262,8 @@ NEXT_PUBLIC_API_URL = https://your-railway-backend.railway.app
 |----------|-------------|
 | `GROQ_API_KEY` | Groq API key — [console.groq.com](https://console.groq.com) |
 | `PG_DSN` | PostgreSQL connection string |
-| `CHROMA_PATH` | Path to ChromaDB folder (auto-resolved if unset) |
+| `PINECONE_API_KEY` | Pinecone API key — [app.pinecone.io](https://app.pinecone.io) |
+| `PINECONE_HOST` | Pinecone index host URL |
 | `ESCALATION_PHONE` | Phone shown for escalated queries |
 | `GROQ_MODEL` | Model name (default `llama-3.3-70b-versatile`) |
 | `ALLOWED_ORIGINS` | Comma-separated allowed CORS origins (default `*`) |
