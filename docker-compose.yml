@@ -21,6 +21,7 @@ services:
   backend:
     build:
       context: ./personal_care_chatbot
+      dockerfile: ../docker/backend.Dockerfile
     env_file:
       - ./personal_care_chatbot/.env
     environment:
@@ -36,6 +37,7 @@ services:
   frontend:
     build:
       context: ./personal_care_frontend
+      dockerfile: ../docker/frontend.Dockerfile
       args:
         # Baked into the Next.js build — calls go to /api which nginx proxies to backend
         NEXT_PUBLIC_API_URL: /api
